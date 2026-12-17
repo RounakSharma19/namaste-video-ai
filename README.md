@@ -37,6 +37,11 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - `tests/project.test.ts` — tests for validation, storyboard conversion, narration estimates, and timeline boundaries.
 - `docs/architecture.md` — current architecture boundaries and planned integration points.
 - `.github/workflows/ci.yml` — automated test and type-check workflow.
+- `.github/ISSUE_TEMPLATE/` — bug and feature request templates.
+- `.github/pull_request_template.md` — review checklist.
+- `.github/dependabot.yml` — weekly dependency update checks.
+- `CONTRIBUTING.md` and `SECURITY.md` — contribution and security guidance.
+- `.gitignore`, `.editorconfig`, and `.env.example` — local development hygiene.
 - `package.json` and `tsconfig.json` — project scripts and TypeScript configuration.
 
 ## Development principles
