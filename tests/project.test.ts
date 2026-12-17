@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLessonPlan } from "../src/index.ts";
-import { createStoryboard } from "../src/storyboard.ts";
+import { createLessonPlan } from "../src/index.js";
+import { createStoryboard } from "../src/storyboard.js";
 
 test("creates one scene for each learning objective", () => {
   const result = createLessonPlan({
