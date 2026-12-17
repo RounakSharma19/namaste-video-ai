@@ -1,0 +1,16 @@
+{
+  "name": "namaste-video-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An independent TypeScript project for AI-assisted educational video planning.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
