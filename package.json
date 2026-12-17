@@ -5,7 +5,7 @@
   "description": "An independent TypeScript project for AI-assisted educational video planning.",
   "type": "module",
   "scripts": {
-    "dev": "tsx src/index.ts",
+    "dev": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts"
   },
