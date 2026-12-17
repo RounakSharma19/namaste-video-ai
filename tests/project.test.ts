@@ -66,3 +66,33 @@ test("converts a lesson plan into an ordered storyboard", () => {
   assert.equal(storyboard.scenes[0].sequence, 1);
   assert.equal(storyboard.totalDurationSeconds, 60);
 });
+
+import { estimateNarrationDuration } from "../src/narration.js";
+import { createTimeline } from "../src/timeline.js";
+
+test("estimates narration duration from whitespace-separated words", () => {
+  const estimate = estimateNarrationDuration("One two three four", 120);
+  assert.equal(estimate.wordCount, 4);
+  assert.equal(estimate.estimatedDurationSeconds, 2);
+});
+
+test("rejects a non-positive narration speaking rate", () => {
+  assert.throws(() => estimateNarrationDuration("Hello", 0), RangeError);
+});
+
+test("creates cumulative timeline boundaries", () => {
+  const result = createLessonPlan({
+    topic: "Web basics",
+    audience: "Learners",
+    targetDurationMinutes: 1,
+    learningObjectives: ["Learn URLs", "Learn HTTP"],
+  });
+  assert.equal(result.success, true);
+  if (!result.success) return;
+
+  const timeline = createTimeline(createStoryboard(result.plan));
+  assert.equal(timeline.scenes[0].startSeconds, 0);
+  assert.equal(timeline.scenes[0].endSeconds, 30);
+  assert.equal(timeline.scenes[1].startSeconds, 30);
+  assert.equal(timeline.totalDurationSeconds, 60);
+});
