@@ -26,13 +26,17 @@ An independent TypeScript learning project exploring AI-assisted educational vid
 The initial implementation uses no AI provider or rendering service. Those integrations will be introduced behind clear interfaces after the core planning model is stable.
 
 ## Getting started
-Run `npm install`, then use `npm run dev` to print the sample lesson plan. Run `npm test` for the automated tests and `npm run typecheck` for strict TypeScript checking.
+Run `npm install`, then use `npm run dev` to print a sample lesson plan, storyboard, and timeline. Run `npm test` for the automated tests and `npm run typecheck` for strict TypeScript checking.
 
 ## Repository structure
 - `src/index.ts` — domain model, input validation, and lesson-plan factory.
 - `src/storyboard.ts` — deterministic conversion from lesson plans to storyboard data.
-- `tests/project.test.ts` — tests for validation, duration allocation, and storyboard conversion.
+- `src/narration.ts` — word-count-based narration timing estimate.
+- `src/timeline.ts` — cumulative scene timing for a video timeline.
+- `src/cli.ts` — runnable end-to-end sample.
+- `tests/project.test.ts` — tests for validation, storyboard conversion, narration estimates, and timeline boundaries.
 - `docs/architecture.md` — current architecture boundaries and planned integration points.
+- `.github/workflows/ci.yml` — automated test and type-check workflow.
 - `package.json` and `tsconfig.json` — project scripts and TypeScript configuration.
 
 ## Development principles
@@ -46,7 +50,8 @@ Run `npm install`, then use `npm run dev` to print the sample lesson plan. Run `
 - [x] Establish project scope and initial TypeScript model.
 - [x] Add initial unit tests for lesson-plan validation and storyboard conversion.
 - [x] Add a first storyboard model.
-- [ ] Add duration estimation for narration and scenes.
+- [x] Add an initial word-count-based narration duration estimate.
+- [x] Generate a cumulative scene timeline.
 - [ ] Define provider interfaces for AI-assisted planning.
 - [ ] Add export formats for storyboard data.
 - [ ] Explore audio and video rendering integrations.
