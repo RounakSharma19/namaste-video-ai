@@ -26,11 +26,14 @@ An independent TypeScript learning project exploring AI-assisted educational vid
 The initial implementation uses no AI provider or rendering service. Those integrations will be introduced behind clear interfaces after the core planning model is stable.
 
 ## Getting started
-Run `npm install` followed by `npm run dev`.
+Run `npm install`, then use `npm run dev` to print the sample lesson plan. Run `npm test` for the automated tests and `npm run typecheck` for strict TypeScript checking.
 
 ## Repository structure
-- `src/index.ts` — initial domain model and lesson-plan factory.
-- `package.json` — project scripts and development dependencies.
+- `src/index.ts` — domain model, input validation, and lesson-plan factory.
+- `src/storyboard.ts` — deterministic conversion from lesson plans to storyboard data.
+- `tests/project.test.ts` — tests for validation, duration allocation, and storyboard conversion.
+- `docs/architecture.md` — current architecture boundaries and planned integration points.
+- `package.json` and `tsconfig.json` — project scripts and TypeScript configuration.
 
 ## Development principles
 - Prefer small, reviewable changes over activity-only commits.
@@ -41,8 +44,8 @@ Run `npm install` followed by `npm run dev`.
 
 ## Roadmap
 - [x] Establish project scope and initial TypeScript model.
-- [ ] Add unit tests for lesson-plan validation.
-- [ ] Add a scene and storyboard model.
+- [x] Add initial unit tests for lesson-plan validation and storyboard conversion.
+- [x] Add a first storyboard model.
 - [ ] Add duration estimation for narration and scenes.
 - [ ] Define provider interfaces for AI-assisted planning.
 - [ ] Add export formats for storyboard data.
