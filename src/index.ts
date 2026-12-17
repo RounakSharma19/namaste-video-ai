@@ -1,4 +1,4 @@
-/** Core domain model for educational video planning. */
+/** Core domain model and lesson-plan factory. */
 
 export interface LessonInput {
   topic: string;
@@ -72,16 +72,3 @@ export function createLessonPlan(input: LessonInput): LessonPlanResult {
     },
   };
 }
-
-const example = createLessonPlan({
-  topic: "How the internet works",
-  audience: "Beginners",
-  targetDurationMinutes: 3,
-  learningObjectives: [
-    "Understand what a network is",
-    "Explain how devices exchange data",
-    "Recognize the role of servers",
-  ],
-});
-
-console.log(JSON.stringify(example, null, 2));
