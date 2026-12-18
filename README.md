@@ -34,8 +34,12 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - `src/narration.ts` — word-count-based narration timing estimate.
 - `src/timeline.ts` — cumulative scene timing for a video timeline.
 - `src/cli.ts` — runnable end-to-end sample.
+- `src/providers/ai-provider.ts` — provider-neutral AI integration contract (no provider adapter yet).
+- `src/prompts/lesson-plan.prompt.ts` — pure lesson-planning prompt builder.
+- `src/export/storyboard-json.ts` — storyboard JSON serialization and basic parsing checks.
 - `tests/project.test.ts` — tests for validation, storyboard conversion, narration estimates, and timeline boundaries.
-- `docs/architecture.md` — current architecture boundaries and planned integration points.
+- `docs/architecture.md` and `docs/decisions/` — architecture boundaries and recorded design decisions.
+- `.nvmrc` — recommended Node.js development version.
 - `.github/workflows/ci.yml` — automated test and type-check workflow.
 - `.github/ISSUE_TEMPLATE/` — bug and feature request templates.
 - `.github/pull_request_template.md` — review checklist.
@@ -57,7 +61,8 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - [x] Add a first storyboard model.
 - [x] Add an initial word-count-based narration duration estimate.
 - [x] Generate a cumulative scene timeline.
-- [ ] Define provider interfaces for AI-assisted planning.
+- [x] Define a provider-neutral interface and prompt builder for AI-assisted planning.
+- [ ] Implement a real AI provider adapter and validate generated responses.
 - [ ] Add export formats for storyboard data.
 - [ ] Explore audio and video rendering integrations.
 
