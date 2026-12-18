@@ -96,3 +96,39 @@ test("creates cumulative timeline boundaries", () => {
   assert.equal(timeline.scenes[1].startSeconds, 30);
   assert.equal(timeline.totalDurationSeconds, 60);
 });
+
+import { buildLessonPlanPrompt } from "../src/prompts/lesson-plan.prompt.js";
+import { serializeStoryboard, parseStoryboardJson } from "../src/export/storyboard-json.js";
+
+test("builds a provider-neutral lesson planning prompt", () => {
+  const messages = buildLessonPlanPrompt({
+    topic: "How DNS works",
+    audience: "Beginners",
+    targetDurationMinutes: 4,
+    learningObjectives: ["Define DNS", "Explain name resolution"],
+  });
+  assert.equal(messages[0].role, "system");
+  assert.equal(messages[1].role, "user");
+  assert.match(messages[1].content, /How DNS works/);
+  assert.match(messages[0].content, /valid JSON only/);
+});
+
+test("serializes and parses storyboard JSON", () => {
+  const plan = createLessonPlan({
+    topic: "APIs",
+    audience: "Junior developers",
+    targetDurationMinutes: 1,
+    learningObjectives: ["Understand endpoints"],
+  });
+  assert.equal(plan.success, true);
+  if (!plan.success) return;
+
+  const storyboard = createStoryboard(plan.plan);
+  const restored = parseStoryboardJson(serializeStoryboard(storyboard));
+  assert.deepEqual(restored, storyboard);
+});
+
+test("rejects malformed storyboard JSON", () => {
+  assert.throws(() => parseStoryboardJson("{invalid"), SyntaxError);
+  assert.throws(() => parseStoryboardJson(JSON.stringify({ title: "Missing fields" })), TypeError);
+});
