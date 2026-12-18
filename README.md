@@ -36,8 +36,8 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - `src/cli.ts` — runnable end-to-end sample.
 - `src/providers/ai-provider.ts` — provider-neutral AI integration contract (no provider adapter yet).
 - `src/prompts/lesson-plan.prompt.ts` — pure lesson-planning prompt builder.
-- `src/export/storyboard-json.ts` — storyboard JSON serialization and basic parsing checks.
-- `tests/project.test.ts` — tests for validation, storyboard conversion, narration estimates, and timeline boundaries.
+- `src/export/storyboard-json.ts` — validated storyboard JSON serialization and parsing.\n- `src/export/storyboard-markdown.ts` — readable Markdown export for reviewing and sharing storyboards.\n- `src/validation/storyboard-validator.ts` — deep structural, sequence, identity, and duration validation.
+- `tests/project.test.ts` — tests for lesson planning, storyboard validation/exports, narration estimates, and timeline boundaries.
 - `docs/architecture.md` and `docs/decisions/` — architecture boundaries and recorded design decisions.
 - `.nvmrc` — recommended Node.js development version.
 - `.github/workflows/ci.yml` — automated test and type-check workflow.
@@ -63,7 +63,7 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - [x] Generate a cumulative scene timeline.
 - [x] Define a provider-neutral interface and prompt builder for AI-assisted planning.
 - [ ] Implement a real AI provider adapter and validate generated responses.
-- [ ] Add export formats for storyboard data.
+- [x] Add JSON and Markdown export formats for storyboard data.\n- [x] Validate storyboard structure, scene ordering, and duration consistency.
 - [ ] Explore audio and video rendering integrations.
 
 ## License
