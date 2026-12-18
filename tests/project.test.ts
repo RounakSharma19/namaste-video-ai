@@ -2,6 +2,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createLessonPlan } from "../src/index.js";
 import { createStoryboard } from "../src/storyboard.js";
+import { estimateNarrationDuration } from "../src/narration.js";
+import { createTimeline } from "../src/timeline.js";
+import { buildLessonPlanPrompt } from "../src/prompts/lesson-plan.prompt.js";
+import { parseStoryboardJson, serializeStoryboard } from "../src/export/storyboard-json.js";
+import { exportStoryboardMarkdown } from "../src/export/storyboard-markdown.js";
+import { validateStoryboard } from "../src/validation/storyboard-validator.js";
+
+function sampleStoryboard() {
+  const result = createLessonPlan({
+    topic: "HTTP basics",
+    audience: "New developers",
+    targetDurationMinutes: 1,
+    learningObjectives: ["Understand requests", "Understand responses"],
+  });
+  assert.equal(result.success, true);
+  if (!result.success) throw new Error("Sample lesson plan should be valid");
+  return createStoryboard(result.plan);
+}
 
 test("creates one scene for each learning objective", () => {
   const result = createLessonPlan({
@@ -10,7 +28,6 @@ test("creates one scene for each learning objective", () => {
     targetDurationMinutes: 2,
     learningObjectives: ["Understand requests", "Understand responses"],
   });
-
   assert.equal(result.success, true);
   if (!result.success) return;
   assert.equal(result.plan.scenes.length, 2);
@@ -24,7 +41,6 @@ test("rejects invalid lesson input", () => {
     targetDurationMinutes: 0,
     learningObjectives: [],
   });
-
   assert.equal(result.success, false);
   if (result.success) return;
   assert.deepEqual(result.errors, [
@@ -42,7 +58,6 @@ test("distributes all requested seconds across scenes", () => {
     targetDurationMinutes: 1,
     learningObjectives: ["A", "B", "C"],
   });
-
   assert.equal(result.success, true);
   if (!result.success) return;
   const total = result.plan.scenes.reduce((sum, scene) => sum + scene.estimatedDurationSeconds, 0);
@@ -50,25 +65,12 @@ test("distributes all requested seconds across scenes", () => {
 });
 
 test("converts a lesson plan into an ordered storyboard", () => {
-  const result = createLessonPlan({
-    topic: "Databases",
-    audience: "Students",
-    targetDurationMinutes: 1,
-    learningObjectives: ["Define a table", "Explain a query"],
-  });
-
-  assert.equal(result.success, true);
-  if (!result.success) return;
-  const storyboard = createStoryboard(result.plan);
-
-  assert.equal(storyboard.lessonTitle, "Databases");
+  const storyboard = sampleStoryboard();
+  assert.equal(storyboard.lessonTitle, "HTTP basics");
   assert.equal(storyboard.scenes.length, 2);
   assert.equal(storyboard.scenes[0].sequence, 1);
   assert.equal(storyboard.totalDurationSeconds, 60);
 });
-
-import { estimateNarrationDuration } from "../src/narration.js";
-import { createTimeline } from "../src/timeline.js";
 
 test("estimates narration duration from whitespace-separated words", () => {
   const estimate = estimateNarrationDuration("One two three four", 120);
@@ -81,24 +83,12 @@ test("rejects a non-positive narration speaking rate", () => {
 });
 
 test("creates cumulative timeline boundaries", () => {
-  const result = createLessonPlan({
-    topic: "Web basics",
-    audience: "Learners",
-    targetDurationMinutes: 1,
-    learningObjectives: ["Learn URLs", "Learn HTTP"],
-  });
-  assert.equal(result.success, true);
-  if (!result.success) return;
-
-  const timeline = createTimeline(createStoryboard(result.plan));
+  const timeline = createTimeline(sampleStoryboard());
   assert.equal(timeline.scenes[0].startSeconds, 0);
   assert.equal(timeline.scenes[0].endSeconds, 30);
   assert.equal(timeline.scenes[1].startSeconds, 30);
   assert.equal(timeline.totalDurationSeconds, 60);
 });
-
-import { buildLessonPlanPrompt } from "../src/prompts/lesson-plan.prompt.js";
-import { serializeStoryboard, parseStoryboardJson } from "../src/export/storyboard-json.js";
 
 test("builds a provider-neutral lesson planning prompt", () => {
   const messages = buildLessonPlanPrompt({
@@ -114,21 +104,32 @@ test("builds a provider-neutral lesson planning prompt", () => {
 });
 
 test("serializes and parses storyboard JSON", () => {
-  const plan = createLessonPlan({
-    topic: "APIs",
-    audience: "Junior developers",
-    targetDurationMinutes: 1,
-    learningObjectives: ["Understand endpoints"],
-  });
-  assert.equal(plan.success, true);
-  if (!plan.success) return;
-
-  const storyboard = createStoryboard(plan.plan);
+  const storyboard = sampleStoryboard();
   const restored = parseStoryboardJson(serializeStoryboard(storyboard));
   assert.deepEqual(restored, storyboard);
 });
 
-test("rejects malformed storyboard JSON", () => {
+test("rejects malformed or structurally invalid storyboard JSON", () => {
   assert.throws(() => parseStoryboardJson("{invalid"), SyntaxError);
   assert.throws(() => parseStoryboardJson(JSON.stringify({ title: "Missing fields" })), TypeError);
+  const invalidScene = sampleStoryboard();
+  (invalidScene.scenes[0] as { durationSeconds: number }).durationSeconds = Number.NaN;
+  assert.throws(() => parseStoryboardJson(JSON.stringify(invalidScene)), /durationSeconds/);
+});
+
+test("validates scene identity, sequence, and duration totals", () => {
+  const storyboard = sampleStoryboard();
+  assert.equal(validateStoryboard(storyboard).valid, true);
+  storyboard.scenes[1].sequence = 7;
+  const result = validateStoryboard(storyboard);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((error) => error.includes("sequence")));
+});
+
+test("exports a readable Markdown storyboard", () => {
+  const markdown = exportStoryboardMarkdown(sampleStoryboard());
+  assert.match(markdown, /^# HTTP basics/m);
+  assert.match(markdown, /## Scene 1: Key idea 1/);
+  assert.match(markdown, /Learning objective/);
+  assert.match(markdown, /Visual direction/);
 });
