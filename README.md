@@ -32,12 +32,16 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - `src/index.ts` — domain model, input validation, and lesson-plan factory.
 - `src/storyboard.ts` — deterministic conversion from lesson plans to storyboard data.
 - `src/narration.ts` — word-count-based narration timing estimate.
+- `src/captions.ts` — estimated caption cue generation from supplied narration text.
 - `src/timeline.ts` — cumulative scene timing for a video timeline.
 - `src/cli.ts` — runnable end-to-end sample.
 - `src/providers/ai-provider.ts` — provider-neutral AI integration contract (no provider adapter yet).
 - `src/prompts/lesson-plan.prompt.ts` — pure lesson-planning prompt builder.
-- `src/export/storyboard-json.ts` — validated storyboard JSON serialization and parsing.\n- `src/export/storyboard-markdown.ts` — readable Markdown export for reviewing and sharing storyboards.\n- `src/validation/storyboard-validator.ts` — deep structural, sequence, identity, and duration validation.
-- `tests/project.test.ts` — tests for lesson planning, storyboard validation/exports, narration estimates, and timeline boundaries.
+- `src/export/storyboard-json.ts` — validated storyboard JSON serialization and parsing.
+- `src/export/storyboard-markdown.ts` — readable Markdown export for reviewing and sharing storyboards.
+- `src/export/captions.ts` — SRT and WebVTT caption exporters.
+- `src/validation/storyboard-validator.ts` — deep structural, sequence, identity, and duration validation.
+- `tests/project.test.ts` — tests for lesson planning, storyboard validation/exports, captions, narration estimates, and timeline boundaries.
 - `docs/architecture.md` and `docs/decisions/` — architecture boundaries and recorded design decisions.
 - `.nvmrc` — recommended Node.js development version.
 - `.github/workflows/ci.yml` — automated test and type-check workflow.
@@ -63,8 +67,13 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - [x] Generate a cumulative scene timeline.
 - [x] Define a provider-neutral interface and prompt builder for AI-assisted planning.
 - [ ] Implement a real AI provider adapter and validate generated responses.
-- [x] Add JSON and Markdown export formats for storyboard data.\n- [x] Validate storyboard structure, scene ordering, and duration consistency.
+- [x] Add JSON and Markdown export formats for storyboard data.
+- [x] Validate storyboard structure, scene ordering, and duration consistency.
+- [x] Generate estimated caption cues and export SRT/WebVTT files.
 - [ ] Explore audio and video rendering integrations.
+
+## Important limitation
+Caption timing is distributed proportionally across the supplied narration text. It is not speech-to-text, audio alignment, or a substitute for reviewing captions against the final voice track.
 
 ## License
 A license has not yet been selected. Until one is added, all rights are reserved by the repository owner.
