@@ -7,16 +7,17 @@ An independent TypeScript learning project exploring AI-assisted educational vid
 ## Goals
 - Convert a topic and audience description into a structured lesson plan.
 - Break lesson plans into scenes with learning objectives and visual direction.
-- Keep narration, on-screen text, and visual instructions aligned.
+- Attach authored narration to scenes and estimate recording time.
 - Keep planning provider-agnostic so AI services can be added later.
-- Add validation and tests before introducing rendering complexity.
+- Validate and export production-ready planning data.
 
 ## Planned workflow
 1. Input: topic, audience, duration, and learning goals.
 2. Plan: outline the lesson and its key concepts.
 3. Storyboard: create ordered scenes with narration and visual guidance.
-4. Review: validate coverage, timing, and continuity.
-5. Render: later connect approved scenes to audio and video generation tools.
+4. Script: attach authored voice-over text and check estimated timing.
+5. Review: validate coverage, timing, and continuity.
+6. Render: later connect approved scenes to audio and video generation tools.
 
 ## Tech stack
 - TypeScript
@@ -32,13 +33,18 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 - `src/index.ts` — domain model, input validation, and lesson-plan factory.
 - `src/storyboard.ts` — deterministic conversion from lesson plans to storyboard data.
 - `src/narration.ts` — word-count-based narration timing estimate.
+- `src/narration-script.ts` — scene-aligned authored narration script model.
 - `src/timeline.ts` — cumulative scene timing for a video timeline.
 - `src/cli.ts` — runnable end-to-end sample.
 - `src/providers/ai-provider.ts` — provider-neutral AI integration contract (no provider adapter yet).
 - `src/prompts/lesson-plan.prompt.ts` — pure lesson-planning prompt builder.
-- `src/export/storyboard-json.ts` — validated storyboard JSON serialization and parsing.\n- `src/export/storyboard-markdown.ts` — readable Markdown export for reviewing and sharing storyboards.\n- `src/validation/storyboard-validator.ts` — deep structural, sequence, identity, and duration validation.
-- `tests/project.test.ts` — tests for lesson planning, storyboard validation/exports, narration estimates, and timeline boundaries.
+- `src/export/storyboard-json.ts` — validated storyboard JSON serialization and parsing.
+- `src/export/storyboard-markdown.ts` — readable Markdown storyboard export.
+- `src/export/narration-script.ts` — recording-friendly narration script export.
+- `src/validation/storyboard-validator.ts` — deep structural, sequence, identity, and duration validation.
+- `tests/` — automated tests for lesson planning, storyboard validation/exports, narration timing, and timeline boundaries.
 - `docs/architecture.md` and `docs/decisions/` — architecture boundaries and recorded design decisions.
+- `docs/narration-script.md` — narration authoring and timing workflow.
 - `.nvmrc` — recommended Node.js development version.
 - `.github/workflows/ci.yml` — automated test and type-check workflow.
 - `.github/ISSUE_TEMPLATE/` — bug and feature request templates.
@@ -57,14 +63,18 @@ Run `npm install`, then use `npm run dev` to print a sample lesson plan, storybo
 
 ## Roadmap
 - [x] Establish project scope and initial TypeScript model.
-- [x] Add initial unit tests for lesson-plan validation and storyboard conversion.
-- [x] Add a first storyboard model.
-- [x] Add an initial word-count-based narration duration estimate.
-- [x] Generate a cumulative scene timeline.
+- [x] Add unit tests for lesson-plan validation and storyboard conversion.
+- [x] Add storyboard, narration timing, and cumulative timeline models.
 - [x] Define a provider-neutral interface and prompt builder for AI-assisted planning.
+- [x] Add JSON and Markdown exports for storyboard data.
+- [x] Validate storyboard structure, scene ordering, and duration consistency.
+- [x] Attach authored narration to scenes and estimate scene-level recording time.
 - [ ] Implement a real AI provider adapter and validate generated responses.
-- [x] Add JSON and Markdown export formats for storyboard data.\n- [x] Validate storyboard structure, scene ordering, and duration consistency.
-- [ ] Explore audio and video rendering integrations.
+- [ ] Add audio generation and alignment with recorded speech.
+- [ ] Explore video rendering integrations.
+
+## Important limitation
+Narration duration is estimated from word count and a configurable speaking rate. It does not account for pauses, pronunciation, emphasis, or actual recorded audio.
 
 ## License
 A license has not yet been selected. Until one is added, all rights are reserved by the repository owner.
