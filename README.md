@@ -1,70 +1,74 @@
 # Namaste Video AI
 
-An independent TypeScript learning project exploring AI-assisted educational video production.
+An independent TypeScript project exploring AI-assisted educational video production.
 
-**Project status:** Early foundation. This repository is independently developed, not an official copy or fork of another project. It explores the broader idea of using AI to support educational video creation; third-party references will be acknowledged.
+**Project status:** Early foundation. The repository is independently developed and is not an official copy or fork of another project. Third-party references and dependencies will be acknowledged.
 
 ## Goals
-- Convert a topic and audience description into a structured lesson plan.
-- Break lesson plans into scenes with learning objectives and visual direction.
-- Keep narration, on-screen text, and visual instructions aligned.
-- Keep planning provider-agnostic so AI services can be added later.
-- Add validation and tests before introducing rendering complexity.
+- Convert a topic, audience, and learning goals into a structured lesson plan.
+- Break lesson plans into ordered scenes with learning objectives and visual direction.
+- Prepare structured visual-generation briefs for each scene.
+- Keep planning provider-agnostic so AI services can be integrated behind interfaces.
+- Validate and export planning data before adding rendering complexity.
 
 ## Planned workflow
 1. Input: topic, audience, duration, and learning goals.
 2. Plan: outline the lesson and its key concepts.
 3. Storyboard: create ordered scenes with narration and visual guidance.
-4. Review: validate coverage, timing, and continuity.
-5. Render: later connect approved scenes to audio and video generation tools.
+4. Prepare assets: create image prompts and accessibility text for each scene.
+5. Review: validate coverage, timing, factual accuracy, and continuity.
+6. Render: connect approved scenes to audio and video generation tools.
 
 ## Tech stack
 - TypeScript
 - Node.js
 - npm
 
-The initial implementation uses no AI provider or rendering service. Those integrations will be introduced behind clear interfaces after the core planning model is stable.
+The current core is deterministic and does not call an AI or image-generation provider. Provider integrations and rendering will be added behind explicit interfaces.
 
 ## Getting started
 Run `npm install`, then use `npm run dev` to print a sample lesson plan, storyboard, and timeline. Run `npm test` for the automated tests and `npm run typecheck` for strict TypeScript checking.
 
 ## Repository structure
-- `src/index.ts` — domain model, input validation, and lesson-plan factory.
+- `src/index.ts` — lesson domain model, input validation, and plan factory.
 - `src/storyboard.ts` — deterministic conversion from lesson plans to storyboard data.
 - `src/narration.ts` — word-count-based narration timing estimate.
-- `src/timeline.ts` — cumulative scene timing for a video timeline.
+- `src/timeline.ts` — cumulative scene timing.
+- `src/visual-assets.ts` — scene-aligned image-generation briefs and alt-text drafts.
 - `src/cli.ts` — runnable end-to-end sample.
-- `src/providers/ai-provider.ts` — provider-neutral AI integration contract (no provider adapter yet).
-- `src/prompts/lesson-plan.prompt.ts` — pure lesson-planning prompt builder.
-- `src/export/storyboard-json.ts` — validated storyboard JSON serialization and parsing.\n- `src/export/storyboard-markdown.ts` — readable Markdown export for reviewing and sharing storyboards.\n- `src/validation/storyboard-validator.ts` — deep structural, sequence, identity, and duration validation.
-- `tests/project.test.ts` — tests for lesson planning, storyboard validation/exports, narration estimates, and timeline boundaries.
-- `docs/architecture.md` and `docs/decisions/` — architecture boundaries and recorded design decisions.
-- `.nvmrc` — recommended Node.js development version.
-- `.github/workflows/ci.yml` — automated test and type-check workflow.
-- `.github/ISSUE_TEMPLATE/` — bug and feature request templates.
-- `.github/pull_request_template.md` — review checklist.
-- `.github/dependabot.yml` — weekly dependency update checks.
-- `CONTRIBUTING.md` and `SECURITY.md` — contribution and security guidance.
-- `.gitignore`, `.editorconfig`, and `.env.example` — local development hygiene.
-- `package.json` and `tsconfig.json` — project scripts and TypeScript configuration.
+- `src/providers/ai-provider.ts` — provider-neutral text-generation contract.
+- `src/prompts/lesson-plan.prompt.ts` — lesson-planning prompt builder.
+- `src/export/storyboard-json.ts` — storyboard JSON serialization and parsing.
+- `src/export/storyboard-markdown.ts` — readable storyboard Markdown export.
+- `src/export/visual-assets-json.ts` — visual asset plan JSON export.
+- `src/validation/storyboard-validator.ts` — storyboard structure and timing validation.
+- `tests/` — automated tests for lesson planning, exports, timing, and visual asset planning.
+- `docs/architecture.md` and `docs/decisions/` — architecture boundaries and design decisions.
+- `docs/visual-asset-planning.md` — visual prompt workflow, options, and limitations.
+- `.github/` — CI, issue templates, pull request template, and Dependabot configuration.
+- `CONTRIBUTING.md`, `SECURITY.md` — contribution and security guidance.
+- `package.json`, `tsconfig.json`, `.nvmrc` — project scripts and TypeScript/Node configuration.
 
 ## Development principles
 - Prefer small, reviewable changes over activity-only commits.
 - Keep domain logic independent of external AI providers.
-- Validate inputs and make generated plans predictable.
-- Document design decisions and known limitations.
+- Validate generated or imported data before downstream use.
+- Treat generated media prompts as drafts requiring human review.
 - Credit external projects, libraries, and references accurately.
 
 ## Roadmap
-- [x] Establish project scope and initial TypeScript model.
-- [x] Add initial unit tests for lesson-plan validation and storyboard conversion.
-- [x] Add a first storyboard model.
-- [x] Add an initial word-count-based narration duration estimate.
-- [x] Generate a cumulative scene timeline.
-- [x] Define a provider-neutral interface and prompt builder for AI-assisted planning.
+- [x] Establish the TypeScript lesson and storyboard model.
+- [x] Add narration timing and cumulative scene timelines.
+- [x] Define provider-neutral AI contracts and prompt construction.
+- [x] Add storyboard JSON and Markdown exports with validation.
+- [x] Prepare per-scene visual asset briefs and alt-text drafts.
 - [ ] Implement a real AI provider adapter and validate generated responses.
-- [x] Add JSON and Markdown export formats for storyboard data.\n- [x] Validate storyboard structure, scene ordering, and duration consistency.
-- [ ] Explore audio and video rendering integrations.
+- [ ] Generate and review actual images for each scene.
+- [ ] Add audio generation and alignment with recorded speech.
+- [ ] Integrate a video rendering pipeline.
+
+## Important limitations
+Visual asset prompts are prepared as text only; no images are generated. Alt text is a draft and must be checked against the actual image. Narration timing is an estimate based on word count, not recorded audio.
 
 ## License
 A license has not yet been selected. Until one is added, all rights are reserved by the repository owner.
