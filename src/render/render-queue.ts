@@ -72,9 +72,10 @@ export class RenderQueue {
       outputUri: job.output.uri,
     };
     this.records.set(id, { entry, job: cloneJob(job), controller: new AbortController() });
+    const queuedSnapshot = cloneEntry(entry);
     this.emit(entry);
     this.pump();
-    return cloneEntry(entry);
+    return queuedSnapshot;
   }
 
   get(id: string): RenderQueueEntry | undefined {
