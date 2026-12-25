@@ -1,5 +1,6 @@
 import type { RenderJob } from "../render-job.js";
 import { validateRenderJob } from "../export/render-job-json.js";
+import { buildSubtitleFilter } from "./subtitle-filter.js";
 
 export interface FfmpegCommand {
   executable: string;
@@ -36,11 +37,12 @@ export function buildFfmpegCommand(job: RenderJob, executable = "ffmpeg"): Ffmpe
 
   const filters: string[] = [];
   job.scenes.forEach((scene, index) => {
+    const subtitle = scene.subtitleUri ? buildSubtitleFilter(scene.subtitleUri) + "," : "";
     filters.push(
       `[${index}:v]scale=${job.output.width}:${job.output.height}:force_original_aspect_ratio=decrease,` +
       `pad=${job.output.width}:${job.output.height}:(ow-iw)/2:(oh-ih)/2,` +
       `setsar=1,fps=${job.output.framesPerSecond},trim=duration=${scene.durationSeconds},` +
-      `setpts=PTS-STARTPTS[v${index}]`,
+      `${subtitle}setpts=PTS-STARTPTS[v${index}]`,
     );
   });
   const videoInputs = job.scenes.map((_, index) => `[v${index}]`).join("");
