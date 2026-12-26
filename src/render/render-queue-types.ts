@@ -1,4 +1,5 @@
 import type { FfmpegProgress } from "./ffmpeg-runner.js";
+import type { OutputValidationResult } from "./output-validation.js";
 
 export type RenderQueueStatus =
   | "queued"
@@ -30,4 +31,5 @@ export interface RenderQueueOptions {
   concurrency?: number;
   ffmpegExecutable?: string;
   execute?: RenderExecutor;
+  validateOutput?: (job: import("../render-job.js").RenderJob) => Promise<OutputValidationResult>;
 }
