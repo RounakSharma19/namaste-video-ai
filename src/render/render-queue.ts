@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { RenderJob } from "../render-job.js";
 import { validateRenderJob } from "../export/render-job-json.js";
 import { buildFfmpegCommand } from "./ffmpeg-command.js";
+import { validateRenderedOutput } from "./output-validation.js";
 import { runFfmpeg, type FfmpegProgress } from "./ffmpeg-runner.js";
 import type {
   RenderExecutor,
@@ -142,6 +143,14 @@ export class RenderQueue {
         };
         this.emit(entry);
       });
+      if (record.controller.signal.aborted) {
+        entry.status = "cancelled";
+      } else {
+        const validation = await validateRenderedOutput(record.job);
+        if (!validation.valid) {
+          throw new Error("Rendered output validation failed: " + validation.issues.map((issue) => issue.code + ": " + issue.message).join("; "));
+        }
+      }
       if (record.controller.signal.aborted) {
         entry.status = "cancelled";
       } else {
