@@ -50,6 +50,7 @@ export class RenderQueue {
   private readonly idleWaiters = new Set<() => void>();
   private readonly concurrency: number;
   private readonly executor: RenderExecutor;
+  private readonly validateOutput?: RenderQueueOptions["validateOutput"];
   private activeCount = 0;
 
   constructor(options: RenderQueueOptions = {}) {
@@ -58,6 +59,7 @@ export class RenderQueue {
       throw new RangeError("concurrency must be an integer between 1 and 16");
     }
     this.executor = options.execute ?? defaultExecutor(options.ffmpegExecutable ?? "ffmpeg");
+    this.validateOutput = options.validateOutput ?? (options.execute ? undefined : validateRenderedOutput);
   }
 
   enqueue(job: RenderJob, id = randomUUID()): RenderQueueEntry {
@@ -146,8 +148,8 @@ export class RenderQueue {
       if (record.controller.signal.aborted) {
         entry.status = "cancelled";
       } else {
-        const validation = await validateRenderedOutput(record.job);
-        if (!validation.valid) {
+        const validation = await this.validateOutput?.(record.job);
+        if (validation && !validation.valid) {
           throw new Error("Rendered output validation failed: " + validation.issues.map((issue) => issue.code + ": " + issue.message).join("; "));
         }
       }
