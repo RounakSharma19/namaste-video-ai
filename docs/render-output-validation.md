@@ -17,9 +17,11 @@ synchronized; those still require media-level and human QA.
 
 ## Queue integration
 
-The render queue runs this validation after FFmpeg exits successfully. A
-failed probe or any validation issue moves the job to `failed`, not
-`succeeded`. Install `ffprobe` alongside FFmpeg and ensure it can read the
+The default FFmpeg render-queue executor runs this validation after FFmpeg
+exits successfully. A failed probe or any validation issue moves the job to
+`failed`, not `succeeded`. If a custom executor is injected, provide the
+`validateOutput` callback in `RenderQueueOptions` to retain the same guarantee;
+custom executors without that callback are treated as externally validated. Install `ffprobe` alongside FFmpeg and ensure it can read the
 render output path. The probe process is shell-free and its JSON output is
 bounded to prevent unbounded memory use.
 
