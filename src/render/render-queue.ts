@@ -3,6 +3,7 @@ import type { RenderJob } from "../render-job.js";
 import { validateRenderJob } from "../export/render-job-json.js";
 import { buildFfmpegCommand } from "./ffmpeg-command.js";
 import { validateRenderedOutput } from "./output-validation.js";
+import { assertRenderInputsReady } from "./render-preflight.js";
 import { runFfmpeg, type FfmpegProgress } from "./ffmpeg-runner.js";
 import type {
   RenderExecutor,
@@ -30,6 +31,7 @@ function cloneEntry(entry: RenderQueueEntry): RenderQueueEntry {
 
 function defaultExecutor(executable: string): RenderExecutor {
   return async (job, signal, onProgress) => {
+    await assertRenderInputsReady(job);
     const command = buildFfmpegCommand(job, executable);
     await runFfmpeg(command.args, {
       executable: command.executable,
