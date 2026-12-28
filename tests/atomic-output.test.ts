@@ -56,3 +56,18 @@ test("removes staged output when renderer throws", async () => {
     assert.deepEqual(await readdir(dir), []);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test("does not publish when cancellation arrives before validation", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "namaste-atomic-"));
+  try {
+    const destination = join(dir, "lesson.mp4");
+    await writeFile(destination, "previous-good-video");
+    const controller = new AbortController();
+    await assert.rejects(renderToAtomicOutput(makeJob(destination), async (staged) => {
+      await writeFile(staged.output.uri, "rendered-but-cancelled");
+      controller.abort(new Error("cancelled"));
+    }, valid, controller.signal), /cancelled/);
+    assert.equal(await readFile(destination, "utf8"), "previous-good-video");
+    assert.deepEqual(await readdir(dir), ["lesson.mp4"]);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
