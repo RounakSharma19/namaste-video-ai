@@ -34,7 +34,7 @@ function defaultExecutor(executable: string): RenderExecutor {
         totalDurationSeconds: stagedJob.totalDurationSeconds,
         onProgress,
       });
-    }, validateRenderedOutput);
+    }, validateRenderedOutput, signal);
   };
 }
 
