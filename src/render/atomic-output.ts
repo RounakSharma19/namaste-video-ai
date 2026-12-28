@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { rename, rm } from "node:fs/promises";
-import { basename, dirname, extname, join, parse } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { RenderJob } from "../render-job.js";
 import type { OutputValidationResult } from "./output-validation.js";
