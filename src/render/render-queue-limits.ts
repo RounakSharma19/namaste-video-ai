@@ -15,8 +15,8 @@ export function validateRenderQueueLimits(limits: RenderQueueLimits): void {
   if (!Number.isInteger(limits.maxOutstanding) || limits.maxOutstanding < 1) {
     throw new RangeError("maxOutstanding must be a positive integer");
   }
-  if (!Number.isInteger(limits.maxQueued) || limits.maxQueued < 0) {
-    throw new RangeError("maxQueued must be a non-negative integer");
+  if (!Number.isInteger(limits.maxQueued) || limits.maxQueued < 1) {
+    throw new RangeError("maxQueued must be a positive integer");
   }
   if (limits.maxQueued >= limits.maxOutstanding) {
     throw new RangeError("maxQueued must be less than maxOutstanding");
