@@ -5,6 +5,7 @@ import { buildFfmpegCommand } from "./ffmpeg-command.js";
 import { validateRenderedOutput } from "./output-validation.js";
 import { renderToAtomicOutput } from "./atomic-output.js";
 import { assertRenderInputsReady } from "./render-preflight.js";
+import { createRenderInputSnapshot, assertRenderInputSnapshotUnchanged } from "./render-input-integrity.js";
 import { runFfmpeg, type FfmpegProgress } from "./ffmpeg-runner.js";
 import type {
   RenderExecutor,
@@ -27,7 +28,9 @@ function defaultExecutor(executable: string): RenderExecutor {
   return async (job, signal, onProgress) => {
     await renderToAtomicOutput(job, async (stagedJob) => {
       await assertRenderInputsReady(stagedJob);
+      const inputSnapshot = await createRenderInputSnapshot(stagedJob);
       const command = buildFfmpegCommand(stagedJob, executable);
+      await assertRenderInputSnapshotUnchanged(inputSnapshot);
       await runFfmpeg(command.args, {
         executable: command.executable,
         signal,
