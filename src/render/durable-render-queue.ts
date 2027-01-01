@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { RenderJob } from "../render-job.js";
 import { validateRenderJob } from "../export/render-job-json.js";
 import type { RenderQueue } from "./render-queue.js";
@@ -67,7 +68,7 @@ export class DurableRenderQueue {
   async enqueue(job: RenderJob, id?: string): Promise<RenderQueueEntry> {
     validateRenderJob(job);
     const entry: RenderQueueEntry = {
-      id: id ?? cryptoRandomId(),
+      id: id ?? randomUUID(),
       status: "queued",
       progress: { outTimeSeconds: 0, percent: 0 },
       createdAt: new Date().toISOString(),
