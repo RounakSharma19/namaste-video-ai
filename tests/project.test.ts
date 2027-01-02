@@ -4,9 +4,11 @@ import { createLessonPlan } from "../src/index.js";
 import { createStoryboard } from "../src/storyboard.js";
 import { estimateNarrationDuration } from "../src/narration.js";
 import { createTimeline } from "../src/timeline.js";
+import { createCaptionCues } from "../src/captions.js";
 import { buildLessonPlanPrompt } from "../src/prompts/lesson-plan.prompt.js";
 import { parseStoryboardJson, serializeStoryboard } from "../src/export/storyboard-json.js";
 import { exportStoryboardMarkdown } from "../src/export/storyboard-markdown.js";
+import { exportSrt, exportWebVtt } from "../src/export/captions.js";
 import { validateStoryboard } from "../src/validation/storyboard-validator.js";
 
 function sampleStoryboard() {
@@ -132,4 +134,34 @@ test("exports a readable Markdown storyboard", () => {
   assert.match(markdown, /## Scene 1: Key idea 1/);
   assert.match(markdown, /Learning objective/);
   assert.match(markdown, /Visual direction/);
+});
+
+test("creates readable caption cues with proportional timing", () => {
+  const cues = createCaptionCues("scene-01", "One two three four five six", 12, 3);
+  assert.equal(cues.length, 2);
+  assert.equal(cues[0].text, "One two three");
+  assert.equal(cues[0].startSeconds, 0);
+  assert.equal(cues[0].endSeconds, 6);
+  assert.equal(cues[1].endSeconds, 12);
+});
+
+test("returns no caption cues for empty narration and rejects invalid settings", () => {
+  assert.deepEqual(createCaptionCues("scene-01", "   ", 10), []);
+  assert.throws(() => createCaptionCues("scene-01", "Hello", 0), RangeError);
+  assert.throws(() => createCaptionCues("scene-01", "Hello", 10, 0), RangeError);
+});
+
+test("exports valid SRT and WebVTT timestamps", () => {
+  const cues = createCaptionCues("scene-01", "Hello world", 4, 1);
+  const srt = exportSrt(cues);
+  const vtt = exportWebVtt(cues);
+  assert.match(srt, /00:00:00,000 --> 00:00:02,000/);
+  assert.match(vtt, /^WEBVTT/m);
+  assert.match(vtt, /00:00:00\.000 --> 00:00:02\.000/);
+});
+
+test("rejects overlapping or invalid caption cues", () => {
+  const cues = createCaptionCues("scene-01", "One two", 4, 1);
+  cues[1].startSeconds = 1;
+  assert.throws(() => exportSrt(cues), /overlaps/);
 });
